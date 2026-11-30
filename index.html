@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payment widgets playground — ЮKassa & ECOMMPAY</title>
+<link rel="stylesheet" href="https://paymentpage.ecommpay.com/shared/merchant.css">
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1d2330; --muted:#6b7280; --line:#e3e6eb; --accent:#2f6fed; --ok:#0f9d58; --bad:#d93025; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:20px 24px 0; max-width:1200px; margin:0 auto; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  header p { margin:0; color:var(--muted); }
+  nav { display:flex; gap:4px; margin-top:16px; border-bottom:1px solid var(--line); }
+  nav button { border:0; background:none; padding:10px 16px; font:inherit; cursor:pointer; color:var(--muted); border-bottom:2px solid transparent; }
+  nav button.active { color:var(--text); border-bottom-color:var(--accent); font-weight:600; }
+  main { max-width:1200px; margin:0 auto; padding:20px 24px 40px; }
+  .tab { display:none; }
+  .tab.active { display:grid; grid-template-columns:minmax(320px, 420px) 1fr; gap:20px; }
+  @media (max-width: 860px) { .tab.active { grid-template-columns:1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; }
+  .card h2 { font-size:15px; margin:0 0 12px; }
+  .card h3 { font-size:13px; margin:16px 0 8px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  label { display:block; margin:0 0 10px; font-size:13px; color:var(--muted); }
+  label input, label select, label textarea { display:block; width:100%; margin-top:4px; padding:7px 9px; font:inherit; color:var(--text); border:1px solid var(--line); border-radius:6px; background:#fff; }
+  label.inline { display:flex; align-items:center; gap:8px; color:var(--text); }
+  label.inline input { width:auto; margin:0; }
+  .row { display:flex; gap:10px; }
+  .row > * { flex:1; }
+  button.btn { padding:8px 14px; font:inherit; border-radius:6px; border:1px solid var(--accent); background:var(--accent); color:#fff; cursor:pointer; }
+  button.btn.secondary { background:#fff; color:var(--accent); }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:6px; }
+  pre { background:#0f1420; color:#d6e2ff; padding:12px; border-radius:8px; overflow:auto; font-size:12px; margin:0; white-space:pre-wrap; word-break:break-all; }
+  .hint { font-size:12px; color:var(--muted); margin:6px 0 10px; }
+  .warn { font-size:12px; background:#fff7e0; border:1px solid #f1d48a; border-radius:6px; padding:8px 10px; margin-bottom:12px; }
+  .stage { min-height:420px; }
+  .log { margin-top:16px; }
+  .log pre { max-height:260px; }
+  .ok { color:var(--ok); } .bad { color:var(--bad); }
+  #ecp-widget-container { min-height:600px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Payment widgets playground</h1>
+  <p>Песочница для встраиваемых платёжных форм ЮKassa и ECOMMPAY. Только тестовые магазины и проекты, реальные карты не вводить.</p>
+  <nav>
+    <button data-tab="yk" class="active">ЮKassa</button>
+    <button data-tab="ecp">ECOMMPAY</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ================= ЮKassa ================= -->
+  <section id="tab-yk" class="tab active">
+    <div class="card">
+      <h2>Платёж</h2>
+      <div class="row">
+        <label>Сумма, ₽<input id="yk-amount" value="100.00"></label>
+        <label>Описание<input id="yk-desc" value="Demo payment"></label>
+      </div>
+      <label>return_url (пусто — без редиректа, придёт событие complete)<input id="yk-return" placeholder=""></label>
+      <div class="row">
+        <label class="inline"><input type="checkbox" id="yk-modal"> модальное окно</label>
+        <label>Основной цвет<input type="color" id="yk-color" value="#2f6fed"></label>
+      </div>
+      <div class="actions">
+        <button class="btn" id="yk-create">Оплатить</button>
+        <button class="btn secondary" id="yk-status">Статус платежа</button>
+        <button class="btn secondary" id="yk-destroy">Убрать форму</button>
+      </div>
+      <p class="hint">Тестовые карты: 5555 5555 5555 4444 (без 3DS), 5555 5555 5555 4477 (с 3DS). Срок, CVC и код 3DS любые.</p>
+      <details>
+        <summary class="hint">Дополнительно: свой токен, API URL, curl</summary>
+        <label>confirmation_token<input id="yk-token" placeholder="ct-..."></label>
+        <div class="actions"><button class="btn secondary" id="yk-render">Показать форму по токену</button></div>
+        <label>API base URL (Cloudflare Worker)<input id="yk-api"></label>
+        <pre id="yk-curl"></pre>
+        <div class="actions"><button class="btn secondary" id="yk-copy">Скопировать curl</button></div>
+      </details>
+    </div>
+    <div>
+      <div class="card stage"><div id="yk-payment-form"></div></div>
+      <div class="card log"><h2>События</h2><pre id="yk-log"></pre></div>
+    </div>
+  </section>
+
+  <!-- ================= ECOMMPAY ================= -->
+  <section id="tab-ecp" class="tab">
+    <div class="card">
+      <h2>Параметры тестового проекта</h2>
+      <div class="warn">Подпись (HMAC-SHA512) считается прямо в браузере, ключ никуда не отправляется и не сохраняется. Подходит только для <b>тестового</b> проекта: в проде подпись делают на бэке.</div>
+      <div class="row">
+        <label>project_id<input id="ecp-project" placeholder="12345"></label>
+        <label>secret key<input id="ecp-secret" type="password" autocomplete="off"></label>
+      </div>
+      <div class="row">
+        <label>Сумма (минорные единицы)<input id="ecp-amount" value="1000"></label>
+        <label>Валюта<input id="ecp-currency" value="EUR"></label>
+      </div>
+      <div class="row">
+        <label>customer_id<input id="ecp-customer" value="playground-user"></label>
+        <label>language_code<input id="ecp-lang" placeholder="en"></label>
+      </div>
+      <label>Режим открытия
+        <select id="ecp-mode">
+          <option value="modal">Модальное окно (EPayWidget.run)</option>
+          <option value="iframe">iframe на странице (target_element)</option>
+          <option value="redirect">Отдельная вкладка (подписанный URL)</option>
+          <option value="embedded">Embedded / microframe (runEmbedded, только карта)</option>
+        </select>
+      </label>
+      <label>Доп. параметры JSON (подписываются вместе с остальными)<textarea id="ecp-extra" rows="3" placeholder='{"payment_description":"test"}'></textarea></label>
+      <label>Не подписывать ключи (через запятую)<input id="ecp-ignore" value="frame_mode"></label>
+      <div class="actions">
+        <button class="btn" id="ecp-run">Открыть Payment Page</button>
+        <button class="btn secondary" id="ecp-submit" hidden>Оплатить (trySubmit)</button>
+      </div>
+      <p class="hint">Тестовые карты: 4000 0000 0000 0077 — успех, 4111 1111 1111 1111 — отказ, 4314 2200 0000 0056 — 3DS challenge (успех), 4477 0000 0000 0006 — frictionless.</p>
+      <h3>Строка для подписи</h3>
+      <pre id="ecp-sigstr">—</pre>
+    </div>
+    <div>
+      <div class="card stage"><div id="ecp-widget-container"></div></div>
+      <div class="card log"><h2>События</h2><pre id="ecp-log"></pre></div>
+    </div>
+  </section>
+</main>
+
+<script src="https://yookassa.ru/checkout-widget/v1/checkout-widget.js"></script>
+<script src="https://paymentpage.ecommpay.com/shared/merchant.js"></script>
+<script>
+// ---------- helpers ----------
+const $ = (id) => document.getElementById(id);
+function log(target, msg, cls) {
+  const el = $(target);
+  const line = document.createElement('div');
+  if (cls) line.className = cls;
+  line.textContent = `[${new Date().toLocaleTimeString()}] ${typeof msg === 'string' ? msg : JSON.stringify(msg, null, 2)}`;
+  el.prepend(line);
+}
+const store = {
+  get(k) { try { return localStorage.getItem('pwp:' + k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem('pwp:' + k, v); } catch {} },
+};
+
+// tabs
+document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('active', x === b));
+  document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.id === 'tab-' + b.dataset.tab));
+  location.hash = b.dataset.tab;
+}));
+if (location.hash === '#ecp') document.querySelector('nav button[data-tab="ecp"]').click();
+
+// remember non-secret fields
+['ecp-project', 'ecp-currency', 'ecp-lang'].forEach((id) => {
+  const v = store.get(id); if (v) $(id).value = v;
+  $(id).addEventListener('change', () => store.set(id, $(id).value));
+});
+
+// ---------- ЮKassa ----------
+// Requests go through the Cloudflare Worker (worker/yookassa-cors-proxy.js),
+// which holds the test shop credentials and adds CORS headers.
+const YK_PROXY = 'https://demo-payment-pages-01.ollemesh.workers.dev/v3';
+$('yk-api').value = YK_PROXY;
+
+function ykCurl() {
+  const body = {
+    amount: { value: $('yk-amount').value || '100.00', currency: 'RUB' },
+    confirmation: { type: 'embedded' },
+    capture: true,
+    description: $('yk-desc').value || 'Widget playground',
+  };
+  $('yk-curl').textContent =
+`curl -s ${$('yk-api').value.replace(/\/$/, '')}/payments \\
+  -X POST \\
+  -H 'Origin: https://ollemesh.github.io' \\
+  -H 'Content-Type: application/json' \\
+  -d '${JSON.stringify(body)}' | jq -r .confirmation.confirmation_token`;
+}
+['yk-amount', 'yk-desc', 'yk-api'].forEach((id) => $(id).addEventListener('input', ykCurl));
+ykCurl();
+$('yk-copy').onclick = () => navigator.clipboard.writeText($('yk-curl').textContent).then(() => log('yk-log', 'curl скопирован'));
+
+let ykWidget = null;
+let ykPaymentId = null;
+function ykDestroy() { if (ykWidget) { try { ykWidget.destroy(); } catch {} ykWidget = null; } }
+$('yk-destroy').onclick = () => { ykDestroy(); log('yk-log', 'виджет удалён'); };
+
+async function ykApi(method, path, body) {
+  const headers = {};
+  if (body) {
+    headers['Content-Type'] = 'application/json';
+    headers['Idempotence-Key'] = crypto.randomUUID();
+  }
+  const url = $('yk-api').value.replace(/\/$/, '') + path;
+  log('yk-log', `→ ${method} ${url}${body ? '\n' + JSON.stringify(body, null, 2) : ''}`);
+  let res;
+  try {
+    res = await fetch(url, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  } catch (e) {
+    throw new Error(`запрос не прошёл (${e.message}). Проверь, что воркер задеплоен и адрес в API base URL верный.`);
+  }
+  const data = await res.json().catch(() => ({}));
+  log('yk-log', `← ${res.status}\n${JSON.stringify(data, null, 2)}`, res.ok ? '' : 'bad');
+  if (!res.ok) throw new Error(data.description || `HTTP ${res.status}`);
+  return data;
+}
+
+$('yk-create').onclick = async () => {
+  try {
+    const payment = await ykApi('POST', '/payments', {
+      amount: { value: $('yk-amount').value || '100.00', currency: 'RUB' },
+      confirmation: { type: 'embedded' },
+      capture: true,
+      description: $('yk-desc').value || 'Widget playground',
+    });
+    ykPaymentId = payment.id;
+    $('yk-token').value = payment.confirmation.confirmation_token;
+    $('yk-render').click();
+  } catch (e) { log('yk-log', String(e.message || e), 'bad'); }
+};
+$('yk-status').onclick = async () => {
+  if (!ykPaymentId) return log('yk-log', 'сначала создай платёж', 'bad');
+  try { await ykApi('GET', `/payments/${ykPaymentId}`); } catch (e) { log('yk-log', String(e.message || e), 'bad'); }
+};
+
+$('yk-render').onclick = () => {
+  const token = $('yk-token').value.trim();
+  if (!token) return log('yk-log', 'нужен confirmation_token', 'bad');
+  if (!window.YooMoneyCheckoutWidget) return log('yk-log', 'checkout-widget.js не загрузился', 'bad');
+  ykDestroy();
+  const cfg = {
+    confirmation_token: token,
+    customization: { modal: $('yk-modal').checked, colors: { control_primary: $('yk-color').value } },
+    error_callback: (e) => log('yk-log', { error_callback: e }, 'bad'),
+  };
+  if ($('yk-return').value.trim()) cfg.return_url = $('yk-return').value.trim();
+  ykWidget = new window.YooMoneyCheckoutWidget(cfg);
+  ['success', 'fail', 'complete', 'modal_close'].forEach((ev) =>
+    ykWidget.on(ev, (d) => {
+      log('yk-log', `event: ${ev}${d ? ' ' + JSON.stringify(d) : ''}`, ev === 'fail' ? 'bad' : ev === 'success' ? 'ok' : '');
+      if (ykPaymentId && (ev === 'success' || ev === 'fail' || ev === 'complete')) $('yk-status').click();
+    }));
+  ykWidget.render('yk-payment-form').then(() => log('yk-log', 'форма отрисована'));
+};
+
+// ---------- ECOMMPAY ----------
+// Same algorithm as the official SDK (github.com/ITECOMMPAY/paymentpage-sdk-js):
+// keys sorted, nested objects flattened as "parent:key:value", booleans -> 1/0, null -> '',
+// pairs joined with ';', HMAC-SHA512 with the project secret, base64.
+function ecpSigString(obj, ignored, prefix = '') {
+  return Object.keys(obj).sort()
+    .filter((k) => !ignored.includes(k) && typeof obj[k] !== 'function')
+    .reduce((acc, k) => {
+      let v = obj[k];
+      if (v === null || v === undefined) v = '';
+      if (typeof v === 'object') return acc + ecpSigString(v, ignored, prefix ? `${prefix}:${k}` : k);
+      if (typeof v === 'boolean') v = v ? 1 : 0;
+      return acc + (prefix ? `${prefix}:${k}:${v};` : `${k}:${v};`);
+    }, '');
+}
+async function ecpSign(params, secret, ignored) {
+  const str = ecpSigString(params, ignored).slice(0, -1);
+  $('ecp-sigstr').textContent = str;
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-512' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', key, enc.encode(str));
+  return btoa(String.fromCharCode(...new Uint8Array(sig)));
+}
+
+const ecpCallbacks = {
+  onPaymentSuccess: (d) => log('ecp-log', { onPaymentSuccess: d }, 'ok'),
+  onPaymentFail: (d) => log('ecp-log', { onPaymentFail: d }, 'bad'),
+  onPaymentSent: (d) => log('ecp-log', { onPaymentSent: d }),
+  onPaymentSubmitResult: (d) => log('ecp-log', { onPaymentSubmitResult: d }),
+  onExit: (d) => log('ecp-log', { onExit: d }),
+  onError: (d) => log('ecp-log', { onError: d }, 'bad'),
+  onValidationError: (d) => log('ecp-log', { onValidationError: d }, 'bad'),
+  onShowLoader: () => log('ecp-log', 'onShowLoader'),
+  onHideLoader: () => log('ecp-log', 'onHideLoader'),
+};
+
+let ecpEmbedded = null;
+$('ecp-mode').addEventListener('change', () => { $('ecp-submit').hidden = $('ecp-mode').value !== 'embedded'; });
+$('ecp-submit').onclick = () => {
+  if (ecpEmbedded && ecpEmbedded.trySubmit) ecpEmbedded.trySubmit();
+  else log('ecp-log', 'trySubmit недоступен: сначала открой форму в режиме embedded', 'bad');
+};
+
+$('ecp-run').onclick = async () => {
+  try {
+    const projectId = Number($('ecp-project').value);
+    const secret = $('ecp-secret').value;
+    if (!projectId || !secret) return log('ecp-log', 'нужны project_id и secret key', 'bad');
+    const mode = $('ecp-mode').value;
+    const params = {
+      project_id: projectId,
+      payment_id: 'pwp_' + Date.now(),
+      payment_amount: Number($('ecp-amount').value),
+      payment_currency: $('ecp-currency').value.trim().toUpperCase(),
+      customer_id: $('ecp-customer').value.trim(),
+    };
+    if ($('ecp-lang').value.trim()) params.language_code = $('ecp-lang').value.trim();
+    if ($('ecp-extra').value.trim()) Object.assign(params, JSON.parse($('ecp-extra').value));
+    if (mode === 'iframe' || mode === 'embedded') params.target_element = 'ecp-widget-container';
+    if (mode === 'embedded') {
+      params.merchant_domain = location.hostname;
+      params.force_payment_method = 'card';
+      params.mode = 'purchase';
+    }
+    const ignored = $('ecp-ignore').value.split(',').map((s) => s.trim()).filter(Boolean);
+    params.signature = await ecpSign(params, secret, ignored);
+    log('ecp-log', { mode, params: { ...params } });
+
+    $('ecp-widget-container').innerHTML = '';
+    if (mode === 'redirect') {
+      const qs = Object.entries(params).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
+      const url = `https://paymentpage.ecommpay.com/payment?${qs}`;
+      log('ecp-log', url);
+      window.open(url, '_blank', 'noopener');
+      return;
+    }
+    if (!window.EPayWidget) return log('ecp-log', 'merchant.js не загрузился', 'bad');
+    if (mode === 'embedded') {
+      ecpEmbedded = window.EPayWidget.runEmbedded({
+        ...params,
+        ...ecpCallbacks,
+        onCheckSubmit: async (data, resolve) => {
+          log('ecp-log', { onCheckSubmit: data });
+          resolve({ additional_parameters: {} });
+        },
+      }, 'POST');
+      log('ecp-log', 'embedded-форма открыта, жми «Оплатить (trySubmit)»');
+    } else {
+      window.EPayWidget.run({ ...params, ...ecpCallbacks }, 'POST');
+    }
+  } catch (e) {
+    log('ecp-log', String(e), 'bad');
+  }
+};
+</script>
+</body>
+</html>
