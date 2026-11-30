@@ -17,32 +17,67 @@
   nav button.active { color:var(--text); border-bottom-color:var(--accent); font-weight:600; }
   main { max-width:1200px; margin:0 auto; padding:20px 24px 40px; }
   .tab { display:none; }
-  .tab.active { display:grid; grid-template-columns:minmax(320px, 420px) 1fr; gap:20px; }
+  .tab.active { display:grid; grid-template-columns:minmax(360px, 480px) 1fr; gap:20px; }
   @media (max-width: 860px) { .tab.active { grid-template-columns:1fr; } }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; }
-  .card h2 { font-size:15px; margin:0 0 12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:22px; }
+  .card h2 { font-size:15px; margin:0 0 16px; }
   .card h3 { font-size:13px; margin:16px 0 8px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
-  label { display:block; margin:0 0 10px; font-size:13px; color:var(--muted); }
-  label input, label select, label textarea { display:block; width:100%; margin-top:4px; padding:7px 9px; font:inherit; color:var(--text); border:1px solid var(--line); border-radius:6px; background:#fff; }
+  label { display:block; margin:0 0 14px; font-size:13px; color:var(--muted); }
+  label input, label select, label textarea { display:block; width:100%; margin-top:5px; padding:8px 10px; font:inherit; color:var(--text); border:1px solid var(--line); border-radius:6px; background:#fff; }
   label.inline { display:flex; align-items:center; gap:8px; color:var(--text); }
   label.inline input { width:auto; margin:0; }
-  .row { display:flex; gap:10px; }
+  .row { display:flex; gap:12px; }
   .row > * { flex:1; }
-  button.btn { padding:8px 14px; font:inherit; border-radius:6px; border:1px solid var(--accent); background:var(--accent); color:#fff; cursor:pointer; }
+  button.btn { padding:9px 12px; white-space:nowrap; flex:1 1 auto; font:inherit; border-radius:6px; border:1px solid var(--accent); background:var(--accent); color:#fff; cursor:pointer; }
   button.btn.secondary { background:#fff; color:var(--accent); }
-  .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:6px; }
+  .actions { display:flex; gap:8px; flex-wrap:nowrap; margin:20px 0 22px; }
+  @media (max-width: 520px) { .actions { flex-wrap:wrap; } }
+  details .actions { margin:10px 0 14px; }
+  details summary { cursor:pointer; margin-top:16px; }
   pre { background:#0f1420; color:#d6e2ff; padding:12px; border-radius:8px; overflow:auto; font-size:12px; margin:0; white-space:pre-wrap; word-break:break-all; }
   .hint { font-size:12px; color:var(--muted); margin:6px 0 10px; }
   .warn { font-size:12px; background:#fff7e0; border:1px solid #f1d48a; border-radius:6px; padding:8px 10px; margin-bottom:12px; }
-  .cards { margin:12px 0; }
-  .cards-title { font-size:13px; color:var(--muted); margin-bottom:6px; }
-  .card-chip { display:flex; justify-content:space-between; align-items:center; gap:10px; width:100%; margin:0 0 6px; padding:9px 12px; font:inherit; font-size:15px; text-align:left; background:#f3f6ff; border:1px solid #d6e0fb; border-radius:8px; cursor:pointer; color:var(--text); }
-  .card-chip b { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight:600; letter-spacing:.03em; }
-  .card-chip:hover { background:#e7eeff; }
-  .card-chip.copied { background:#e3f6ea; border-color:#a9dcbc; }
-  .cards-note { font-size:13px; color:var(--muted); }
+  /* test cards */
+  .cards { margin:20px 0 4px; }
+  .cards-title { font-size:13px; color:var(--muted); margin-bottom:10px; }
+  .cards-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; }
+  .bank-card { position:relative; aspect-ratio:1.586; border-radius:12px; padding:12px 14px; color:#fff; cursor:pointer; user-select:none;
+    display:flex; flex-direction:column; justify-content:space-between; overflow:hidden; border:0; text-align:left; font:inherit;
+    box-shadow:0 6px 16px -8px rgba(20,30,60,.45); transition:transform .12s ease, box-shadow .12s ease; }
+  .bank-card:hover { transform:translateY(-2px); box-shadow:0 10px 20px -8px rgba(20,30,60,.5); }
+  .bank-card::after { content:''; position:absolute; right:-30%; top:-60%; width:90%; height:140%; border-radius:50%; background:rgba(255,255,255,.08); pointer-events:none; }
+  .bank-card .top { display:flex; justify-content:space-between; align-items:flex-start; }
+  .bank-card .chip { width:26px; height:19px; border-radius:4px; background:linear-gradient(135deg,#f6dc8a,#c9a84c); opacity:.95; }
+  .bank-card .badge { font-size:10px; line-height:1; padding:4px 7px; border-radius:999px; background:rgba(255,255,255,.2); white-space:nowrap; }
+  .bank-card .pan { font:600 14px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing:.06em; white-space:nowrap; }
+  .bank-card .bottom { display:flex; justify-content:space-between; align-items:flex-end; gap:6px; }
+  .bank-card .meta { display:flex; gap:10px; }
+  .bank-card .f { display:flex; flex-direction:column; gap:2px; }
+  .bank-card .f small { font-size:7px; letter-spacing:.08em; opacity:.7; text-transform:uppercase; }
+  .bank-card .f span { font:600 10px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .bank-card [data-copy]:hover { text-decoration:underline; text-underline-offset:2px; }
+  .bank-card .brand { font:italic 800 13px/1 sans-serif; letter-spacing:.02em; opacity:.95; }
+  .bank-card .brand.mc { display:flex; }
+  .bank-card .brand.mc i { width:16px; height:16px; border-radius:50%; background:#eb001b; display:block; }
+  .bank-card .brand.mc i + i { background:#f79e1b; margin-left:-7px; opacity:.9; }
+  .bank-card.g-blue   { background:linear-gradient(135deg,#2f6fed,#1b3f9e); }
+  .bank-card.g-dark   { background:linear-gradient(135deg,#2b3242,#11151f); }
+  .bank-card.g-green  { background:linear-gradient(135deg,#17a673,#0b6b49); }
+  .bank-card.g-red    { background:linear-gradient(135deg,#e0533d,#9c2a1c); }
+  .bank-card.g-violet { background:linear-gradient(135deg,#7a4dff,#4120a8); }
+  .cards-note { font-size:13px; color:var(--muted); margin-top:10px; }
+  .toast { position:fixed; left:50%; bottom:24px; transform:translate(-50%, 20px); background:#1d2330; color:#fff; padding:8px 14px; border-radius:8px; font-size:13px; opacity:0; transition:all .2s ease; pointer-events:none; z-index:10000; }
+  .toast.show { opacity:1; transform:translate(-50%, 0); }
+  /* color picker */
+  .field-label { display:block; font-size:13px; color:var(--muted); margin-bottom:6px; }
+  .swatches { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .swatch { width:26px; height:26px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1px var(--line); cursor:pointer; padding:0; position:relative; }
+  .swatch.active { box-shadow:0 0 0 2px var(--text); }
+  .swatch.custom { background:conic-gradient(#f44,#fd4,#4d6,#4cf,#46f,#c4f,#f44); overflow:hidden; }
+  .swatch.custom input { position:absolute; inset:-6px; width:40px; height:40px; opacity:0; cursor:pointer; border:0; padding:0; }
+  .hex { font:12px ui-monospace, SFMono-Regular, Menlo, monospace; color:var(--muted); margin-left:4px; }
   .stage { min-height:420px; }
-  .log { margin-top:16px; }
+  .log { margin-top:20px; }
   .log pre { max-height:260px; }
   .ok { color:var(--ok); } .bad { color:var(--bad); }
   #ecp-widget-container { min-height:600px; }
@@ -68,16 +103,27 @@
         <label>Описание<input id="yk-desc" value="Demo payment"></label>
       </div>
       <label>return_url (пусто — без редиректа, придёт событие complete)<input id="yk-return" placeholder=""></label>
-      <div class="row">
-        <label class="inline"><input type="checkbox" id="yk-modal"> модальное окно</label>
-        <label>Основной цвет<input type="color" id="yk-color" value="#2f6fed"></label>
+      <div class="row" style="align-items:flex-end">
+        <div>
+          <span class="field-label">Основной цвет</span>
+          <div class="swatches" id="yk-swatches">
+            <button type="button" class="swatch" data-color="#2f6fed" style="background:#2f6fed" title="#2f6fed"></button>
+            <button type="button" class="swatch" data-color="#00bf96" style="background:#00bf96" title="#00bf96"></button>
+            <button type="button" class="swatch" data-color="#7a4dff" style="background:#7a4dff" title="#7a4dff"></button>
+            <button type="button" class="swatch" data-color="#f04e23" style="background:#f04e23" title="#f04e23"></button>
+            <button type="button" class="swatch" data-color="#1d2330" style="background:#1d2330" title="#1d2330"></button>
+            <label class="swatch custom" title="Свой цвет"><input type="color" id="yk-color" value="#2f6fed"></label>
+            <span class="hex" id="yk-color-hex">#2F6FED</span>
+          </div>
+        </div>
+        <label class="inline" style="margin:0 0 4px"><input type="checkbox" id="yk-modal"> модальное окно</label>
       </div>
       <div class="actions">
         <button class="btn" id="yk-create">Открыть форму</button>
         <button class="btn secondary" id="yk-status">Статус платежа</button>
         <button class="btn secondary" id="yk-destroy">Убрать форму</button>
       </div>
-      <div class="cards"><div class="cards-title">Тестовые карты — клик копирует номер</div><button type="button" class="card-chip" data-pan="5555555555554444"><b>5555 5555 5555 4444</b> без 3DS</button><button type="button" class="card-chip" data-pan="5555555555554477"><b>5555 5555 5555 4477</b> с 3DS</button><div class="cards-note">Срок, CVC и код 3DS — любые.</div></div>
+      <div class="cards"><div class="cards-title">Тестовые карты — клик по карте копирует номер, по полю — значение поля</div><div class="cards-grid"><div class="bank-card g-blue" data-pan="5555555555554444" role="button" tabindex="0" title="Клик — скопировать номер"><div class="top"><span class="chip"></span><span class="badge">без 3DS</span></div><div class="pan" data-copy="5555555555554444">5555 5555 5555 4444</div><div class="bottom"><div class="meta"><div class="f"><small>Holder</small><span data-copy="TEST CARDHOLDER">TEST CARDHOLDER</span></div><div class="f"><small>Exp</small><span data-copy="12/30">12/30</span></div><div class="f"><small>CVC</small><span data-copy="123">123</span></div></div><span class="brand mc"><i></i><i></i></span></div></div><div class="bank-card g-dark" data-pan="5555555555554477" role="button" tabindex="0" title="Клик — скопировать номер"><div class="top"><span class="chip"></span><span class="badge">с 3DS</span></div><div class="pan" data-copy="5555555555554477">5555 5555 5555 4477</div><div class="bottom"><div class="meta"><div class="f"><small>Holder</small><span data-copy="TEST CARDHOLDER">TEST CARDHOLDER</span></div><div class="f"><small>Exp</small><span data-copy="12/30">12/30</span></div><div class="f"><small>CVC</small><span data-copy="123">123</span></div></div><span class="brand mc"><i></i><i></i></span></div></div></div><div class="cards-note">Срок, CVC и код 3DS можно вводить любые.</div></div>
       <details>
         <summary class="hint">Дополнительно: свой токен, API URL, curl</summary>
         <label>confirmation_token<input id="yk-token" placeholder="ct-..."></label>
@@ -124,7 +170,7 @@
         <button class="btn" id="ecp-run">Открыть Payment Page</button>
         <button class="btn secondary" id="ecp-submit" hidden>Оплатить (trySubmit)</button>
       </div>
-      <div class="cards"><div class="cards-title">Тестовые карты — клик копирует номер</div><button type="button" class="card-chip" data-pan="4000000000000077"><b>4000 0000 0000 0077</b> успех</button><button type="button" class="card-chip" data-pan="4111111111111111"><b>4111 1111 1111 1111</b> отказ</button><button type="button" class="card-chip" data-pan="4314220000000056"><b>4314 2200 0000 0056</b> 3DS challenge</button><button type="button" class="card-chip" data-pan="4477000000000006"><b>4477 0000 0000 0006</b> 3DS frictionless</button><div class="cards-note">Срок, CVV и имя держателя — любые.</div></div>
+      <div class="cards"><div class="cards-title">Тестовые карты — клик по карте копирует номер, по полю — значение поля</div><div class="cards-grid"><div class="bank-card g-green" data-pan="4000000000000077" role="button" tabindex="0" title="Клик — скопировать номер"><div class="top"><span class="chip"></span><span class="badge">успех</span></div><div class="pan" data-copy="4000000000000077">4000 0000 0000 0077</div><div class="bottom"><div class="meta"><div class="f"><small>Holder</small><span data-copy="TEST CARDHOLDER">TEST CARDHOLDER</span></div><div class="f"><small>Exp</small><span data-copy="12/30">12/30</span></div><div class="f"><small>CVC</small><span data-copy="123">123</span></div></div><span class="brand">VISA</span></div></div><div class="bank-card g-red" data-pan="4111111111111111" role="button" tabindex="0" title="Клик — скопировать номер"><div class="top"><span class="chip"></span><span class="badge">отказ</span></div><div class="pan" data-copy="4111111111111111">4111 1111 1111 1111</div><div class="bottom"><div class="meta"><div class="f"><small>Holder</small><span data-copy="TEST CARDHOLDER">TEST CARDHOLDER</span></div><div class="f"><small>Exp</small><span data-copy="12/30">12/30</span></div><div class="f"><small>CVC</small><span data-copy="123">123</span></div></div><span class="brand">VISA</span></div></div><div class="bank-card g-violet" data-pan="4314220000000056" role="button" tabindex="0" title="Клик — скопировать номер"><div class="top"><span class="chip"></span><span class="badge">3DS challenge</span></div><div class="pan" data-copy="4314220000000056">4314 2200 0000 0056</div><div class="bottom"><div class="meta"><div class="f"><small>Holder</small><span data-copy="TEST CARDHOLDER">TEST CARDHOLDER</span></div><div class="f"><small>Exp</small><span data-copy="12/30">12/30</span></div><div class="f"><small>CVC</small><span data-copy="123">123</span></div></div><span class="brand">VISA</span></div></div><div class="bank-card g-dark" data-pan="4477000000000006" role="button" tabindex="0" title="Клик — скопировать номер"><div class="top"><span class="chip"></span><span class="badge">3DS frictionless</span></div><div class="pan" data-copy="4477000000000006">4477 0000 0000 0006</div><div class="bottom"><div class="meta"><div class="f"><small>Holder</small><span data-copy="TEST CARDHOLDER">TEST CARDHOLDER</span></div><div class="f"><small>Exp</small><span data-copy="12/30">12/30</span></div><div class="f"><small>CVC</small><span data-copy="123">123</span></div></div><span class="brand">VISA</span></div></div></div><div class="cards-note">Срок, CVV и имя держателя можно вводить любые.</div></div>
       <h3>Строка для подписи</h3>
       <pre id="ecp-sigstr">—</pre>
     </div>
@@ -167,14 +213,32 @@ if (location.hash === '#ecp') document.querySelector('nav button[data-tab="ecp"]
 });
 
 
-// test cards: click copies the number
-document.querySelectorAll('.card-chip').forEach((b) => b.addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(b.dataset.pan); } catch {}
-  b.classList.add('copied');
-  const label = b.querySelector('b'); const prev = label.textContent;
-  label.textContent = 'Скопировано';
-  setTimeout(() => { b.classList.remove('copied'); label.textContent = prev; }, 900);
-}));
+// test cards: click on a field copies the field, elsewhere copies the card number
+const toastEl = document.createElement('div'); toastEl.className = 'toast'; document.body.appendChild(toastEl);
+let toastTimer;
+function toast(text) {
+  toastEl.textContent = text; toastEl.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1200);
+}
+async function copyText(v) {
+  try { await navigator.clipboard.writeText(v); toast('Скопировано: ' + v); } catch { toast('Не удалось скопировать'); }
+}
+document.querySelectorAll('.bank-card').forEach((c) => {
+  const handler = (e) => { const f = e.target.closest('[data-copy]'); copyText(f ? f.dataset.copy : c.dataset.pan); };
+  c.addEventListener('click', handler);
+  c.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); copyText(c.dataset.pan); } });
+});
+
+// color picker: presets + custom
+function setYkColor(v) {
+  $('yk-color').value = v;
+  $('yk-color-hex').textContent = v.toUpperCase();
+  document.querySelectorAll('#yk-swatches .swatch[data-color]').forEach((b) => b.classList.toggle('active', b.dataset.color.toLowerCase() === v.toLowerCase()));
+  document.querySelector('#yk-swatches .swatch.custom').classList.toggle('active', !document.querySelector('#yk-swatches .swatch.active[data-color]'));
+}
+document.querySelectorAll('#yk-swatches .swatch[data-color]').forEach((b) => b.addEventListener('click', () => setYkColor(b.dataset.color)));
+$('yk-color').addEventListener('input', () => setYkColor($('yk-color').value));
+setYkColor($('yk-color').value);
 
 // ---------- ЮKassa ----------
 // Requests go through the Cloudflare Worker (worker/yookassa-cors-proxy.js),
